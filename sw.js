@@ -1,5 +1,5 @@
-const CACHE='training-log-static-v3';
-const ASSETS=['./','./index.html','./style.css?v=3','./app.js?v=3','./manifest.webmanifest?v=3','./icon-192.png','./icon-512.png'];
+const CACHE='training-log-static-v4';
+const ASSETS=['./','./index.html','./style.css?v=4','./app.js?v=4','./manifest.webmanifest?v=4','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);for(const asset of ASSETS){const r=await fetch(asset,{credentials:'same-origin',cache:'reload'});if(!r.ok||r.redirected)throw Error('Asset unavailable');await c.put(asset,r);}await self.skipWaiting();})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys()){if(key.startsWith('training-log-static-')&&key!==CACHE)await caches.delete(key);}await self.clients.claim();})()));
 self.addEventListener('fetch',e=>{const url=new URL(e.request.url);if(e.request.method!=='GET'||url.origin!==self.location.origin)return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(async()=>await caches.match('./index.html')||Response.error()));return;}if(ASSETS.some(a=>new URL(a,self.registration.scope).href===url.href))e.respondWith((async()=>await caches.match(e.request)||fetch(e.request))());});
